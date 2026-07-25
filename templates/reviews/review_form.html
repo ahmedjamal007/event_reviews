@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4 rounded-2xl bg-brand p-5 text-center text-white shadow-lg">
+  <p class="text-sm opacity-80">تقييم فعالية</p>
+  <p class="text-xl font-bold">{{ ticket.event.name }}</p>
+  <p class="text-sm opacity-80">
+    {% if ticket.event.hall %}{{ ticket.event.hall.name_ar }} — {% endif %}{{ ticket.event.event_date }}
+  </p>
+  <p class="mt-1 text-xs opacity-70">تذكرة رقم {{ ticket.ticket_number }}</p>
+</div>
+
+<form method="post" action="{% url 'reviews:review' ticket.ticket_number %}" class="space-y-4">
+  {% csrf_token %}
+
+  {% for q in questions %}
+    <div class="rounded-2xl bg-white p-5 shadow {% if q.error %}ring-2 ring-red-300{% endif %}">
+      <label class="mb-3 block font-semibold text-gray-900">
+        {{ q.text_ar }}
+        {% if q.is_required %}<span class="text-red-500">*</span>{% endif %}
+      </label>
+
+      {% if q.question_type == 'stars' %}
+        <div class="stars flex flex-row-reverse justify-center gap-2 text-4xl text-gray-300"
+             data-target="q_{{ q.id }}">
+          {% for n in "12345" %}
+            <button type="button" data-value="{{ forloop.counter }}"
+                    class="star transition hover:scale-110">★</button>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="q_{{ q.id }}" id="q_{{ q.id }}" value="{{ q.submitted_value }}">
+
+      {% elif q.question_type == 'yes_no' %}
+        <div class="grid grid-cols-2 gap-3">
+          <label class="cursor-pointer">
+            <input type="radio" name="q_{{ q.id }}" value="yes" class="peer sr-only"
+                   {% if q.submitted_value == 'yes' %}checked{% endif %}>
+            <span class="block rounded-xl border-2 border-gray-200 py-3 text-center font-semibold text-gray-600 peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white">
+              نعم
+            </span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="q_{{ q.id }}" value="no" class="peer sr-only"
+                   {% if q.submitted_value == 'no' %}checked{% endif %}>
+            <span class="block rounded-xl border-2 border-gray-200 py-3 text-center font-semibold text-gray-600 peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white">
+              لا
+            </span>
+          </label>
+        </div>
+
+      {% else %}
+        <textarea name="q_{{ q.id }}" rows="3"
+                  placeholder="اكتب رأيك هنا (اختياري)"
+                  class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">{{ q.submitted_value }}</textarea>
+      {% endif %}
+
+      {% if q.error %}
+        <p class="mt-2 text-sm text-red-600">{{ q.error }}</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+
+  <button type="submit"
+          class="w-full rounded-xl bg-brand py-3 text-lg font-semibold text-white shadow-md transition hover:bg-brand-dark active:scale-[.99]">
+    إرسال التقييم
+  </button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Simple star rating: click a star to set the value and highlight stars.
+  document.querySelectorAll('.stars').forEach(function (group) {
+    const input = document.getElementById(group.dataset.target);
+    const stars = Array.from(group.querySelectorAll('.star'));
+
+    function paint(value) {
+      stars.forEach(function (star) {
+        const on = Number(star.dataset.value) <= value;
+        star.classList.toggle('text-yellow-400', on);
+        star.classList.toggle('text-gray-300', !on);
+      });
+    }
+
+    stars.forEach(function (star) {
+      star.addEventListener('click', function () {
+        input.value = star.dataset.value;
+        paint(Number(star.dataset.value));
+      });
+    });
+
+    // Restore highlight if the form came back with a value (after an error).
+    if (input.value) paint(Number(input.value));
+  });
+</script>
+{% endblock %}

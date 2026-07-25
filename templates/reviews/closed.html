@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="rounded-2xl bg-white p-8 text-center shadow-xl">
+  <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-gray-100 text-4xl text-gray-500">🔒</div>
+  <h2 class="mb-2 text-xl font-bold text-gray-900">التقييم مغلق</h2>
+  <p class="text-gray-600">انتهت فترة التقييم لهذه الفعالية.</p>
+  <a href="{% url 'reviews:index' %}"
+     class="mt-6 inline-block rounded-xl bg-brand px-6 py-2 font-semibold text-white transition hover:bg-brand-dark">
+    العودة
+  </a>
+</div>
+{% endblock %}

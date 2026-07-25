@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}قاعة الصداقة — تقييم الزوار{% endblock %}</title>
+
+  <!-- Tailwind via CDN: no build step needed for this prototype -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Arabic web font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'sans-serif'] },
+          colors: { brand: { DEFAULT: '#0f766e', dark: '#115e59' } },
+        },
+      },
+    };
+  </script>
+  <style>body { font-family: 'Cairo', sans-serif; }</style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-teal-50 to-emerald-100 text-gray-800">
+  <div class="mx-auto flex min-h-screen max-w-xl flex-col px-4 py-8">
+
+    <header class="mb-8 text-center">
+      <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-brand text-2xl text-white shadow-lg">★</div>
+      <h1 class="text-2xl font-bold text-brand-dark">قاعة الصداقة</h1>
+      <p class="text-sm text-gray-500">نسعد بمشاركتك رأيك في الفعالية</p>
+    </header>
+
+    <main class="flex-1">
+      {% if messages %}
+        <div class="mb-4 space-y-2">
+          {% for message in messages %}
+            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mt-8 text-center text-xs text-gray-400">
+      © قاعة الصداقة — الخرطوم
+    </footer>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

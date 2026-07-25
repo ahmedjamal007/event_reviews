@@ -1,0 +1,13 @@
+# Core — that's all you need
+Django>=5.2,<6.0
+
+# Admin mobile app: JSON API + token login
+djangorestframework>=3.15
+
+# Tests
+pytest>=8.0
+pytest-django>=4.8
+
+# Database: none needed — this prototype uses Django's built-in SQLite.
+# Styling: Tailwind is loaded from a CDN in the templates, so there is no
+# Node/npm build step.
